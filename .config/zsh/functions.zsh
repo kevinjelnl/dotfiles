@@ -2,16 +2,20 @@
 
 # Resolve Pi's Tavily key, then launch directly on this terminal.
 unalias pi 2>/dev/null || true
+
 pi() {
-    if ! command -v pass-cli >/dev/null 2>&1; then
-        command pi --tui-mode fullscreen "$@"
+    if [[ "$1" == update ]]; then
+        command pi "$@"
         return
     fi
 
-    local tavily_api_key
-    tavily_api_key="$(pass-cli run --no-masking --env-file "$HOME/.config/pi/secrets.env" -- printenv TAVILY_API_KEY)" || return
-    [[ -n "$tavily_api_key" ]] || { print -u2 'Proton Pass did not resolve TAVILY_API_KEY.'; return 1; }
-    TAVILY_API_KEY="$tavily_api_key" command pi --tui-mode fullscreen "$@"
+    local f=~/.config/pi/secrets.env k
+    (
+        for k in ${(f)"$(sed -nE 's/^(export +)?([A-Za-z_][A-Za-z0-9_]*)=.*/\2/p' $f)"}; do
+            export "$k=$(pass-cli run --no-masking --env-file $f -- printenv $k)" || exit
+        done
+        command pi --tui-mode fullscreen "$@"
+    )
 }
 
 # create a new directory and enter it

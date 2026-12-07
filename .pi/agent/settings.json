@@ -1,8 +1,11 @@
 {
-  "lastChangelogVersion": "1.4.0",
+  "lastChangelogVersion": "1.8.0",
   "theme": "dark",
   "defaultProvider": "github-copilot",
   "defaultModel": "gpt-6-luna",
+  "defaultTools": [
+    "codemode"
+  ],
   "packages": [
     "https://github.com/kevinjelnl/pi-interactive-subagents",
     "npm:@dietrichgebert/ponytail",
